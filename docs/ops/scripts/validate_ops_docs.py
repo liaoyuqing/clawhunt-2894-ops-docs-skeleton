@@ -32,9 +32,9 @@ CHECK_COLUMNS = ['编号', '检查项', '负责角色', '判定方式', '结果'
 CHECK_RESULTS = ['通过', '不通过', '不适用']
 DRILL_FIELDS = ['演练目标', '场景', '开始与结束时间', '步骤与实际耗时', '是否达标', '问题与改进项']
 REQUIRED_SECTIONS = ['适用范围', '前置条件', '正文', '附录']
-TEMPLATE_NUMBERS = ['OPS-9001', 'OPS-9002', 'OPS-9003']
+TEMPLATE_NUMBERS = ['9001', '9002', '9003']
 
-NAME_RE = re.compile(r'^(OPS-[0-9]{4})-(.+)-v([0-9]+)\.([0-9]+)\.md$')
+NAME_RE = re.compile(r'^(OPS-)?([0-9]{4})-(.+)-v([0-9]+)\.([0-9]+)\.md$')
 TIME_RE = re.compile(r'(?<![0-9])([01]?[0-9]|2[0-3]):([0-5][0-9])(?![0-9:])')
 TZ_RE = re.compile(r'(UTC\s*[+-]\s*[0-9]{1,2}|GMT\s*[+-]\s*[0-9]{1,2}|Asia/[A-Za-z_]+|CST|JST)')
 DATE_BAD = re.compile(r'([12][0-9]{3})[/.]([0-9]{1,2})[/.]([0-9]{1,2})|([0-9]{1,2})/([0-9]{1,2})/([12][0-9]{3})')
@@ -161,17 +161,16 @@ def check_doc_headers(root, path, text, tbls, findings):
         findings.append(('T04_REVISION_TABLE', rel, '未找到修订记录表（缺少 版本/日期/修订说明 列）'))
     else:
         for header, _rows in revision:
-            if '证据链接' not in header:
-                findings.append(('T05_REV_EVIDENCE_COLUMN', rel, '修订记录表缺少证据链接列'))
             missing = [item for item in REV_COLUMNS if item not in header]
             if missing:
                 findings.append(('T05_REV_EVIDENCE_COLUMN', rel, '修订记录表缺少列: %s' % ', '.join(missing)))
     if match:
-        file_number, _topic, major, minor = match.groups()
+        _prefix, file_number, _topic, major, minor = match.groups()
         doc_number = pairs.get('文档编号', '').strip()
-        if doc_number and doc_number != file_number:
+        doc_digits = re.sub(r'^OPS-', '', doc_number, flags=re.IGNORECASE)
+        if doc_number and doc_digits != file_number:
             findings.append(('T07_NUMBER_MISMATCH', rel,
-                             '文档编号 %s 与文件名 %s 不一致' % (doc_number, file_number)))
+                             '文档编号 %s 与文件名编号 %s 不一致' % (doc_number, file_number)))
         doc_version = pairs.get('版本', '').strip().lstrip('vV')
         file_version = '%s.%s' % (major, minor)
         if doc_version and doc_version != file_version:
@@ -183,20 +182,20 @@ def check_templates(root, path, text, tbls, findings):
     rel = rel_path(root, path)
     name = os.path.basename(path)
     match = NAME_RE.match(name)
-    if not match or match.group(1) not in TEMPLATE_NUMBERS:
+    if not match or match.group(2) not in TEMPLATE_NUMBERS:
         return
     titles = headings(text)
     for section in REQUIRED_SECTIONS:
         if section not in titles:
             findings.append(('T08_MISSING_SECTION', rel, '模板缺少必需章节: %s' % section))
-    number = match.group(1)
-    if number == 'OPS-9002':
+    number = match.group(2)
+    if number == '9002':
         checklists = [pair for pair in tbls if '检查项' in pair[0] or '判定方式' in pair[0]]
         if not checklists:
             findings.append(('C01_CHECK_COLUMNS', rel, '模板未包含检查表'))
         for header, rows in checklists:
             check_table(rel, header, rows, findings)
-    if number == 'OPS-9003':
+    if number == '9003':
         found = False
         for header, rows in tbls:
             if len(header) != 2:
@@ -291,7 +290,11 @@ def check_exports(root, findings):
     template_dir = os.path.join(root, '00-总览', TEMPLATE_DIR)
     export_dir = os.path.join(root, '00-总览', 'exports')
     for number in TEMPLATE_NUMBERS:
-        hits = [name for name in sorted(os.listdir(template_dir)) if name.startswith(number + '-') and name.endswith('.md')]
+        hits = []
+        for name in sorted(os.listdir(template_dir)):
+            match = NAME_RE.match(name)
+            if match and match.group(2) == number:
+                hits.append(name)
         if not hits:
             findings.append(('E01_EXPORT_MISSING', rel_path(root, template_dir), '缺少模板 %s' % number))
             continue
@@ -349,17 +352,17 @@ def validate(root, repo_root=None, check_export=False, hygiene=True):
         names.setdefault(name, []).append(rel)
         match = NAME_RE.match(name)
         if not match:
-            findings.append(('N01_BAD_NAME', rel, '文件名不符合 OPS-<4 位编号>-<主题>-v<主>.<次>.md'))
+            findings.append(('N01_BAD_NAME', rel, '文件名不符合 <编号>-<主题>-v<主>.<次>.md（编号可带 OPS- 前缀）'))
             continue
-        number = match.group(1)
+        number = match.group(2)
         numbers.setdefault(number, []).append(rel)
         parts = rel.split('/')
         top = parts[0]
         if len(parts) > 2 and parts[1] == TEMPLATE_DIR:
-            if not number.startswith('OPS-9'):
+            if not number.startswith('9'):
                 findings.append(('N02_NUMBER_SEGMENT', rel, '模板目录内编号必须是 9xxx: %s' % number))
         elif top in SEGMENT:
-            if number[4] != SEGMENT[top]:
+            if number[0] != SEGMENT[top]:
                 findings.append(('N02_NUMBER_SEGMENT', rel,
                                  '编号 %s 与子目录 %s 的区段不一致' % (number, top)))
         text = read_text(path)

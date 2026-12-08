@@ -141,7 +141,34 @@ def case_readme_vague(root):
 
 def case_bad_name(root):
     src = doc(root, '10-试运行', 'OPS-1001')
+    os.rename(src, os.path.join(os.path.dirname(src), '1001-试运行计划_v1.md'))
+
+
+def case_no_topic(root):
+    src = doc(root, '10-试运行', 'OPS-1001')
+    os.rename(src, os.path.join(os.path.dirname(src), '1001-v1.0.md'))
+
+
+def case_no_version(root):
+    src = doc(root, '10-试运行', 'OPS-1001')
+    os.rename(src, os.path.join(os.path.dirname(src), '1001-试运行计划.md'))
+
+
+# 正向用例：买方字面形态（纯数字编号）必须零 finding。
+def ok_plain_number(root):
+    src = doc(root, '10-试运行', 'OPS-1001')
     os.rename(src, os.path.join(os.path.dirname(src), '1001-试运行计划-v1.0.md'))
+
+
+def ok_plain_template(root):
+    src = doc(root, os.path.join('00-总览', TEMPLATE_DIR), 'OPS-9001')
+    new_stem = '9001-通用文档模板-v1.0'
+    os.rename(src, os.path.join(os.path.dirname(src), new_stem + '.md'))
+    export_dir = os.path.join(ops_dir(root), '00-总览', 'exports')
+    for ext in ('.docx', '.pdf'):
+        old = os.path.join(export_dir, 'OPS-9001-通用文档模板-v1.0' + ext)
+        if os.path.isfile(old):
+            os.rename(old, os.path.join(export_dir, new_stem + ext))
 
 
 def case_wrong_segment(root):
@@ -258,11 +285,15 @@ def case_export_bad_magic(root):
 
 
 CASES = [
+    ('纯数字编号符合买方字面形态', None, ok_plain_number, False, True),
+    ('纯数字模板编号 9001 段', None, ok_plain_template, True, True),
     ('删除子目录 10-试运行', 'S01_DIR_MISSING', case_dir_missing, False, True),
     ('新增未约定子目录 80-杂项', 'S01_DIR_EXTRA', case_dir_extra, False, True),
     ('删除子目录 README', 'S02_README_MISSING', case_readme_missing, False, True),
     ('README 只写占位符', 'S02_README_NO_PURPOSE', case_readme_vague, False, True),
-    ('文件名缺少 OPS 前缀', 'N01_BAD_NAME', case_bad_name, False, True),
+    ('文件名版本段写成下划线', 'N01_BAD_NAME', case_bad_name, False, True),
+    ('文件名缺少主题段', 'N01_BAD_NAME', case_no_topic, False, True),
+    ('文件名缺少版本段', 'N01_BAD_NAME', case_no_version, False, True),
     ('编号区段与目录不符', 'N02_NUMBER_SEGMENT', case_wrong_segment, False, True),
     ('同一编号出现两份', 'N03_DUP_DOC_NO', case_dup_number, False, True),
     ('不同目录出现同名文件', 'N04_DUP_FILENAME', case_dup_filename, False, True),
@@ -293,6 +324,8 @@ CASES = [
 def run_case(root, index, mutate, expected, check_export, hygiene):
     findings = validate(ops_dir(root), repo_root=root, check_export=check_export, hygiene=hygiene)
     codes = [item[0] for item in findings]
+    if expected is None:
+        return codes, not codes
     return codes, expected in codes
 
 
@@ -325,10 +358,10 @@ def main(argv=None):
             codes, hit = run_case(root, index, mutate, expected, check_export, hygiene)
             if hit:
                 passed += 1
-                lines.append('CASE %02d PASS %-34s expect=%-24s findings=%d' % (index, label, expected, len(codes)))
+                lines.append('CASE %02d PASS %-34s expect=%-24s findings=%d' % (index, label, expected or 'no findings', len(codes)))
             else:
                 failed += 1
-                lines.append('CASE %02d FAIL %-34s expect=%-24s got=%s' % (index, label, expected, ','.join(sorted(set(codes))) or 'none'))
+                lines.append('CASE %02d FAIL %-34s expect=%-24s got=%s' % (index, label, expected or 'no findings', ','.join(sorted(set(codes))) or 'none'))
             if not args.keep:
                 shutil.rmtree(root, ignore_errors=True)
     finally:
