@@ -99,7 +99,7 @@ python docs/ops/scripts/check_determinism.py --read-only --log docs/checks/commi
 
 仓库自带 `.gitattributes`，显式声明 `*.pdf`、`*.docx`、`*.xlsx`、`*.pptx`、`*.zip`、`*.png`、`*.jpg`、`*.jpeg`、`*.gif`、`*.ico` 为 `binary`，禁止 git 对其做行尾转换；文本文件固定行尾：`*.ps1`、`*.cmd`、`*.bat` 为 `text eol=crlf`（Windows PowerShell 5.1 直接可用），`*.py`、`*.md`、`*.txt`、`*.log`、`*.json` 为 `text eol=lf`。
 
-这一点对本交付是硬性要求：PDF 里记录着 `startxref` 的字节偏移，一旦被 LF→CRLF 改写，偏移全部错位，文件不再是合法 PDF；DOCX 是 zip 容器，被改写同样会损坏。若本机 `core.autocrlf=true`，缺少该文件时提交的产物就会与本地不一致。可用下面的命令自查（应看到 PDF / DOCX 为 `i/-text w/-text`）：
+这一点对本交付是硬性要求：PDF 里记录着 `startxref` 的字节偏移，一旦被 LF→CRLF 改写，偏移全部错位，文件不再是合法 PDF；DOCX 是 zip 容器，被改写同样会损坏。若本机 `core.autocrlf=true`，缺少该文件时提交的产物就会与本地不一致。自查命令（DOCX 应显示 `i/-text w/-text`；PDF 不带 NUL，git 仍会打印 `i/lf`，判据是 `attr/-text` 且 `w/` 侧不为 `crlf`，再用 `check_determinism.py --read-only` 复核字节）：
 
 ```bash
 git ls-files --eol docs/ops/00-总览/exports
