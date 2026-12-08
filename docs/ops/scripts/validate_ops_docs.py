@@ -360,7 +360,7 @@ def validate(root, repo_root=None, check_export=False, hygiene=True):
         top = parts[0]
         if len(parts) > 2 and parts[1] == TEMPLATE_DIR:
             if not number.startswith('9'):
-                findings.append(('N02_NUMBER_SEGMENT', rel, '模板目录内编号必须是 9xxx: %s' % number))
+                findings.append(('N02_NUMBER_SEGMENT', rel, '模板目录内编号必须以 9 开头: %s' % number))
         elif top in SEGMENT:
             if number[0] != SEGMENT[top]:
                 findings.append(('N02_NUMBER_SEGMENT', rel,
