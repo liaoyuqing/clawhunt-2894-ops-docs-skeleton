@@ -55,6 +55,10 @@ try {
         exit 2
     }
 
+    Write-Section 'committed artifacts (read only)'
+    python docs\ops\scripts\check_determinism.py --read-only --log docs\checks\committed.log
+    if ($LASTEXITCODE -ne 0) { $failed = $failed + 1 }
+
     if (-not $SkipExport) {
         Write-Section 'export templates to docx and pdf'
         python docs\ops\scripts\export_all.py --log docs\checks\export.log

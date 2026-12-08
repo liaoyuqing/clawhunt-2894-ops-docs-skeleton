@@ -1,0 +1,23 @@
+# 二进制按原样入库：禁止任何换行符转换，否则 PDF 的 startxref 偏移会被破坏。
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+
+# 文本固定行尾：脚本 CRLF（PowerShell 5.1 友好），其余 LF。
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.log text eol=lf
+*.json text eol=lf
+*.gitignore text eol=lf
+*.gitattributes text eol=lf

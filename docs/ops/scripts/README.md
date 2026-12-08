@@ -9,7 +9,7 @@
 | mdparse.py | 极简 Markdown 解析，供导出脚本共用 | 由导出脚本导入，不单独运行 |
 | export_docs.py | 把一份 Markdown 导出为 Word 与 PDF | `python docs/ops/scripts/export_docs.py --template 9001` |
 | export_all.py | 把三份模板批量导出并打印清单 | `python docs/ops/scripts/export_all.py --log docs/checks/export.log` |
-| check_determinism.py | 连导两遍比对 docx/pdf 的 sha256，并核对仓库内产物；失败退出 1 | `python docs/ops/scripts/check_determinism.py --log docs/checks/determinism.log` |
+| check_determinism.py | 连导两遍比对 docx/pdf 的 sha256，并核对仓库内产物；`--read-only` 不导出、只校验已入库产物的字节与二进制结构（PDF `startxref` 偏移、DOCX zip）；失败退出 1 | `python docs/ops/scripts/check_determinism.py --log docs/checks/determinism.log`<br>`python docs/ops/scripts/check_determinism.py --read-only --log docs/checks/committed.log` |
 
 退出码：`validate_ops_docs.py` 与 `selftest_negative.py` 通过 0、不通过 1、参数错误 2；导出与确定性检查脚本成功 0、失败 1。
 

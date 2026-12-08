@@ -237,6 +237,37 @@ def determinism_check_fails(root):
     proc = subprocess.run([sys.executable, script], cwd=root, stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, text=True, encoding='utf-8')
     return proc.returncode != 0 and 'determinism=FAIL' in proc.stdout
+
+
+def case_pdf_crlf(root):
+    target = os.path.join(ops_dir(root), '00-总览', 'exports', 'OPS-9001-通用文档模板-v1.0.pdf')
+    with open(target, 'rb') as handle:
+        data = handle.read()
+    with open(target, 'wb') as handle:
+        handle.write(data.replace(b'\n', b'\r\n'))
+
+
+def case_pdf_no_magic(root):
+    target = os.path.join(ops_dir(root), '00-总览', 'exports', 'OPS-9003-演练记录模板-v1.0.pdf')
+    with open(target, 'rb') as handle:
+        data = handle.read()
+    with open(target, 'wb') as handle:
+        handle.write(b'X' + data[1:])
+
+
+def case_docx_not_zip(root):
+    target = os.path.join(ops_dir(root), '00-总览', 'exports', 'OPS-9002-检查表模板-v1.0.docx')
+    with open(target, 'rb') as handle:
+        data = handle.read()
+    with open(target, 'wb') as handle:
+        handle.write(b'not a zip archive' + data[:64])
+
+
+def readonly_check_fails(root):
+    script = os.path.join(ops_dir(root), 'scripts', 'check_determinism.py')
+    proc = subprocess.run([sys.executable, script, '--read-only'], cwd=root, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, text=True, encoding='utf-8')
+    return proc.returncode != 0 and 'determinism=READONLY-FAIL' in proc.stdout
 def case_version_mismatch(root):
     set_header(doc(root, '50-运维手册', 'OPS-5001'), '版本', 'v2.3')
 
@@ -349,12 +380,17 @@ CASES = [
     ('导出产物缺失', 'E01_EXPORT_MISSING', case_export_missing, True, True),
     ('导出产物文件头损坏', 'E02_EXPORT_BAD_MAGIC', case_export_bad_magic, True, True),
     ('产物被改一字节后确定性检查必须红', 'DETERMINISM_FAIL', case_determinism_tamper, False, False),
+    ('PDF 被换行符转换成 CRLF', 'READONLY_FAIL', case_pdf_crlf, False, False),
+    ('PDF 文件头被改坏', 'READONLY_FAIL', case_pdf_no_magic, False, False),
+    ('DOCX 不是合法 zip', 'READONLY_FAIL', case_docx_not_zip, False, False),
 ]
 
 
 def run_case(root, index, mutate, expected, check_export, hygiene):
     if expected == 'DETERMINISM_FAIL':
         return [], determinism_check_fails(root)
+    if expected == 'READONLY_FAIL':
+        return [], readonly_check_fails(root)
     findings = validate(ops_dir(root), repo_root=root, check_export=check_export, hygiene=hygiene)
     codes = [item[0] for item in findings]
     if expected is None:

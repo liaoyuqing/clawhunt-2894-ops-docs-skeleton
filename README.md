@@ -10,7 +10,8 @@
 .
 ├─ README.md                     本文件：安装、运行、校验与导出命令
 ├─ requirements.txt              导出工具链依赖（python-docx、reportlab）
-├─ run_all.ps1                   一键导出 + 确定性检查 + 校验 + 负向自测（PowerShell 5.1）
+├─ .gitattributes                二进制产物与文本行尾声明（防止换行符转换破坏 PDF/DOCX）
+├─ run_all.ps1                   一键：只读比对 → 导出 → 确定性检查 → 校验 → 负向自测
 ├─ run_all.cmd                   run_all.ps1 的 CMD 包装
 ├─ docs/
 │  ├─ ops/                       上线与运维文档库
@@ -44,7 +45,9 @@ python -m pip install -r requirements.txt
 powershell -ExecutionPolicy Bypass -File run_all.ps1
 ```
 
-脚本依次执行：依赖自检、把三份模板导出为 Word 与 PDF、导出确定性检查（连导两遍逐字节比对并与仓库内产物核对）、结构 / 命名 / 模板字段 / 日期时间 / 敏感信息 / 导出产物校验、37 条用例自测（2 条正向 + 35 条负向），最后输出汇总；全部通过时退出码 0，任一环节失败退出码 1，缺少 Python 或依赖退出码 2。实测输出见 `docs/checks/` 下四份日志。
+脚本依次执行：依赖自检、**只读比对**仓库内六份导出产物的字节与二进制结构（`check_determinism.py --read-only`，不覆盖任何产物）、把三份模板重新导出为 Word 与 PDF、导出确定性检查（连导两遍逐字节比对并与仓库内产物核对）、结构 / 命名 / 模板字段 / 日期时间 / 敏感信息 / 导出产物校验、40 条用例自测（2 条正向 + 38 条负向），最后输出汇总；全部通过时退出码 0，任一环节失败退出码 1，缺少 Python 或依赖退出码 2。实测输出见 `docs/checks/` 下五份日志。
+
+只读比对放在导出之前，是刻意的顺序：先证明提交进仓库的产物本身合法，再重新生成。若产物被 git 的换行符转换或编辑器改写过，这一步会直接失败，而不是被随后的重新导出掩盖。
 
 ## 4. 逐条命令
 
@@ -83,6 +86,24 @@ python docs/ops/scripts/check_determinism.py --log docs/checks/determinism.log
 ```
 
 输出含每份产物的 `size` 与 `sha256`、`CHECK docx-bytes=PASS pdf-bytes=PASS`、`COMMITTED PASS`（仓库内产物与重新导出一致）与末行 `determinism=PASS`；失败时末行为 `determinism=FAIL`、退出码 1。`--no-committed` 可跳过与仓库产物的比对。
+
+只读模式（不导出、不写任何产物，仅核对提交进仓库的六份文件）：
+
+```bash
+python docs/ops/scripts/check_determinism.py --read-only --log docs/checks/committed.log
+```
+
+每份产物输出一行 `READONLY ARTIFACT <fmt> <文件名> size=<字节> sha256=<64 位> status=PASS`，结构合法时汇总一行 `READONLY CHECK PASS`，末行 `determinism=READONLY-PASS`（失败为 `determinism=READONLY-FAIL`，退出码 1）。结构断言不只是比对 sha256，还会真正打开文件：PDF 必须以 `%PDF-` 开头、以 `%%EOF` 结尾，且 `startxref` 记录的数字偏移处必须正好是 `xref`；DOCX 必须是合法 zip，且同时包含 `[Content_Types].xml` 与 `word/document.xml`。这样即使产物被换行符转换、被编辑器重写或被截断，也只会在只读比对处变红。
+
+### 4.5 二进制产物与换行符
+
+仓库自带 `.gitattributes`，显式声明 `*.pdf`、`*.docx`、`*.xlsx`、`*.pptx`、`*.zip`、`*.png`、`*.jpg`、`*.jpeg`、`*.gif`、`*.ico` 为 `binary`，禁止 git 对其做行尾转换；文本文件固定行尾：`*.ps1`、`*.cmd`、`*.bat` 为 `text eol=crlf`（Windows PowerShell 5.1 直接可用），`*.py`、`*.md`、`*.txt`、`*.log`、`*.json` 为 `text eol=lf`。
+
+这一点对本交付是硬性要求：PDF 里记录着 `startxref` 的字节偏移，一旦被 LF→CRLF 改写，偏移全部错位，文件不再是合法 PDF；DOCX 是 zip 容器，被改写同样会损坏。若本机 `core.autocrlf=true`，缺少该文件时提交的产物就会与本地不一致。可用下面的命令自查（应看到 PDF / DOCX 为 `i/-text w/-text`）：
+
+```bash
+git ls-files --eol docs/ops/00-总览/exports
+```
 
 ## 5. 校验项与退出码
 
@@ -126,16 +147,17 @@ python docs/ops/scripts/check_determinism.py --log docs/checks/determinism.log
 
 ## 8. 完整性校验
 
-本仓库共 49 个受版本控制的文件（`git ls-files | Measure-Object -Line` 可复算）。关键文件的 SHA-256 前 16 位（小写）：
+本仓库共 51 个受版本控制的文件（`git ls-files | Measure-Object -Line` 可复算；含 `.gitattributes` 与 `docs/checks/` 下五份实测日志）。关键文件的 SHA-256 前 16 位（小写）：
 
 | 文件 | SHA-256 前 16 位 |
 | --- | --- |
+| `.gitattributes` | `bb181ce3c2e34173` |
 | `docs/ops/scripts/validate_ops_docs.py` | `dc1c46532833a96b` |
-| `docs/ops/scripts/selftest_negative.py` | `1b24cd386f772969` |
+| `docs/ops/scripts/selftest_negative.py` | `b18e5bdd185f7137` |
 | `docs/ops/scripts/export_docs.py` | `e7704785aeb5d940` |
-| `docs/ops/scripts/check_determinism.py` | `a1543977dae095e0` |
+| `docs/ops/scripts/check_determinism.py` | `9380e6554269f63c` |
 | `docs/ops/scripts/export_all.py` | `a144a45e83546294` |
-| `run_all.ps1` | `02fb7dbecfa03658` |
+| `run_all.ps1` | `f3bd25de3bb4d903` |
 | `docs/ops/00-总览/templates/OPS-9001-通用文档模板-v1.0.md` | `df138db38d3e6cad` |
 | `docs/ops/00-总览/templates/OPS-9002-检查表模板-v1.0.md` | `838e0854b58f3675` |
 | `docs/ops/00-总览/templates/OPS-9003-演练记录模板-v1.0.md` | `339ad87bc5d2a963` |

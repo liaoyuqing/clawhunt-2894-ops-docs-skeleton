@@ -1,6 +1,6 @@
 DETERMINISM root=.
-RUN1 ../../../../../../Temp/ops-det-_ylxef0r/run1
-RUN2 ../../../../../../Temp/ops-det-_ylxef0r/run2
+RUN1 ../../../../../../Temp/ops-det-hictjm_0/run1
+RUN2 ../../../../../../Temp/ops-det-hictjm_0/run2
 ARTIFACT docx OPS-9001-通用文档模板-v1.0.docx                                  size=38912  sha256=22f4315161ae909cca5293a705a6a7b0546bb9ccbf340a493ed4fa24111e4c27
 ARTIFACT pdf  OPS-9001-通用文档模板-v1.0.pdf                                   size=6796   sha256=fdaaadbc58236ffb4f841be165dcb1a9dc9ee94f6e21ab038b1962f904d0afe5
 ARTIFACT docx OPS-9002-检查表模板-v1.0.docx                                   size=38903  sha256=2c42c5c52208ca9d299a0b2b5d23e31751cae7956d13dc084fa82a0eacd73cc7
