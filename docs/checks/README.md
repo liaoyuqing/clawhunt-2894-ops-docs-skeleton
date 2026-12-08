@@ -5,8 +5,8 @@
 | 文件 | 生成命令 | 说明 |
 | --- | --- | --- |
 | committed.log | `python docs/ops/scripts/check_determinism.py --read-only --log docs/checks/committed.log` | 只读核对已入库的六份产物：字节数、sha256、PDF xref 偏移与 DOCX zip 结构，末行 `determinism=READONLY-PASS` |
-| validate.log | `python docs/ops/scripts/validate_ops_docs.py --check-exports --log docs/checks/validate.log` | 结构、命名、模板字段、日期时间、敏感信息与导出产物校验结果 |
-| negatives.log | `python docs/ops/scripts/selftest_negative.py --log docs/checks/negatives.log` | 40 条用例（2 条正向 + 38 条负向）逐条断言结果 |
+| validate.log | `python docs/ops/scripts/validate_ops_docs.py --check-exports --log docs/checks/validate.log` | 结构、命名、模板字段、日期时间、敏感信息、导出产物与清单哈希校验结果 |
+| negatives.log | `python docs/ops/scripts/selftest_negative.py --log docs/checks/negatives.log` | 44 条用例（2 条正向 + 42 条负向）逐条断言结果 |
 | export.log | `python docs/ops/scripts/export_all.py --log docs/checks/export.log` | 三份模板导出 Word 与 PDF 的清单与字节数 |
 | determinism.log | `python docs/ops/scripts/check_determinism.py --log docs/checks/determinism.log` | 两次导出的 sha256、与仓库产物的一致性、`determinism=PASS` |
 

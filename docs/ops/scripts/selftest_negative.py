@@ -9,6 +9,7 @@
 """
 import argparse
 import glob
+import json
 import os
 import re
 import shutil
@@ -170,6 +171,7 @@ def ok_plain_template(root):
         old = os.path.join(export_dir, 'OPS-9001-通用文档模板-v1.0' + ext)
         if os.path.isfile(old):
             os.rename(old, os.path.join(export_dir, new_stem + ext))
+    rename_manifest(root, 'OPS-9001-通用文档模板-v1.0', new_stem)
 
 
 def case_wrong_segment(root):
@@ -268,6 +270,61 @@ def readonly_check_fails(root):
     proc = subprocess.run([sys.executable, script, '--read-only'], cwd=root, stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, text=True, encoding='utf-8')
     return proc.returncode != 0 and 'determinism=READONLY-FAIL' in proc.stdout
+def export_dir(root):
+    return os.path.join(ops_dir(root), '00-总览', 'exports')
+
+
+def manifest_file(root):
+    return os.path.join(export_dir(root), 'SHA256SUMS.json')
+
+
+def read_manifest(root):
+    return json.loads(read_text(manifest_file(root)))
+
+
+def write_manifest(root, data):
+    write_text(manifest_file(root), json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+
+
+def rename_manifest(root, old_stem, new_stem):
+    data = read_manifest(root)
+    prefix = '00-总览/exports/'
+    for item in data['files']:
+        if item['path'] == prefix + old_stem + '.docx':
+            item['path'] = prefix + new_stem + '.docx'
+        elif item['path'] == prefix + old_stem + '.pdf':
+            item['path'] = prefix + new_stem + '.pdf'
+    write_manifest(root, data)
+
+
+def case_export_hash_tamper(root):
+    target = os.path.join(export_dir(root), 'OPS-9001-通用文档模板-v1.0.pdf')
+    with open(target, 'r+b') as handle:
+        handle.seek(0, os.SEEK_END)
+        size = handle.tell()
+        handle.seek(size // 2)
+        value = handle.read(1)
+        handle.seek(size // 2)
+        handle.write(bytes([value[0] ^ 0x01]))
+
+
+def case_manifest_missing_entry(root):
+    data = read_manifest(root)
+    data['files'] = [item for item in data['files'] if 'OPS-9002' not in item['path']]
+    write_manifest(root, data)
+
+
+def case_manifest_zero_hash(root):
+    data = read_manifest(root)
+    data['files'][0]['sha256'] = '0' * 64
+    write_manifest(root, data)
+
+
+def case_manifest_size_tamper(root):
+    data = read_manifest(root)
+    data['files'][0]['size'] = int(data['files'][0]['size']) + 1
+    write_manifest(root, data)
+
 def case_version_mismatch(root):
     set_header(doc(root, '50-运维手册', 'OPS-5001'), '版本', 'v2.3')
 
@@ -383,6 +440,10 @@ CASES = [
     ('PDF 被换行符转换成 CRLF', 'READONLY_FAIL', case_pdf_crlf, False, False),
     ('PDF 文件头被改坏', 'READONLY_FAIL', case_pdf_no_magic, False, False),
     ('DOCX 不是合法 zip', 'READONLY_FAIL', case_docx_not_zip, False, False),
+    ('已入库 PDF 被改一字节（结构仍合法）', 'E03_EXPORT_HASH_MISMATCH', case_export_hash_tamper, True, True),
+    ('哈希清单删掉一条产物', 'E01_EXPORT_MANIFEST_MISSING', case_manifest_missing_entry, True, True),
+    ('哈希清单 sha256 改为全 0', 'E03_EXPORT_HASH_MISMATCH', case_manifest_zero_hash, True, True),
+    ('哈希清单字节数被改', 'E02_EXPORT_SIZE_MISMATCH', case_manifest_size_tamper, True, True),
 ]
 
 

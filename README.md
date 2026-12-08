@@ -45,7 +45,7 @@ python -m pip install -r requirements.txt
 powershell -ExecutionPolicy Bypass -File run_all.ps1
 ```
 
-脚本依次执行：依赖自检、**只读比对**仓库内六份导出产物的字节与二进制结构（`check_determinism.py --read-only`，不覆盖任何产物）、把三份模板重新导出为 Word 与 PDF、导出确定性检查（连导两遍逐字节比对并与仓库内产物核对）、结构 / 命名 / 模板字段 / 日期时间 / 敏感信息 / 导出产物校验、40 条用例自测（2 条正向 + 38 条负向），最后输出汇总；全部通过时退出码 0，任一环节失败退出码 1，缺少 Python 或依赖退出码 2。实测输出见 `docs/checks/` 下五份日志。
+脚本依次执行：依赖自检、**只读比对**仓库内六份导出产物的字节与二进制结构（`check_determinism.py --read-only`，不覆盖任何产物）、把三份模板重新导出为 Word 与 PDF、导出确定性检查（连导两遍逐字节比对并与仓库内产物核对）、结构 / 命名 / 模板字段 / 日期时间 / 敏感信息 / 导出产物与哈希清单校验、44 条用例自测（2 条正向 + 42 条负向），最后输出汇总；全部通过时退出码 0，任一环节失败退出码 1，缺少 Python 或依赖退出码 2。实测输出见 `docs/checks/` 下五份日志。
 
 只读比对放在导出之前，是刻意的顺序：先证明提交进仓库的产物本身合法，再重新生成。若产物被 git 的换行符转换或编辑器改写过，这一步会直接失败，而不是被随后的重新导出掩盖。
 
@@ -105,6 +105,15 @@ python docs/ops/scripts/check_determinism.py --read-only --log docs/checks/commi
 git ls-files --eol docs/ops/00-总览/exports
 ```
 
+### 4.6 导出产物哈希清单
+
+`docs/ops/00-总览/exports/SHA256SUMS.json` 是随仓库提交的机器可读清单，逐条记录六份产物的相对路径、字节数与完整 sha256（64 位小写十六进制，LF 换行）。主校验器 `validate_ops_docs.py --check-exports` 直接读这份清单并逐份重算 sha256，**不重新导出**：
+
+- 清单缺失、条目缺失、条目多出或无法解析 → `E01_EXPORT_MANIFEST_MISSING`；
+- 字节数与清单不符 → `E02_EXPORT_SIZE_MISMATCH`；
+- sha256 与清单不符 → `E03_EXPORT_HASH_MISMATCH`。
+
+因此即使 `run_all.ps1 -SkipExport`（跳过重新导出），已入库产物被改一个字节也会被主校验器抓到。`.gitattributes` 防的是 git 自动做行尾转换，清单防的是任何来源的单字节改动（编辑器重写、外部工具搬运、传输截断）；结构断言证明文件仍是合法 PDF/DOCX，清单 sha256 证明内容与入库时逐字节相同，两层互补。产物重新导出并目视确认后，运行 `python docs/ops/scripts/update_manifest.py` 刷新清单，再用 `--check` 确认输出 `MATCH`。
 ## 5. 校验项与退出码
 
 | 退出码 | 含义 |
@@ -113,7 +122,7 @@ git ls-files --eol docs/ops/00-总览/exports
 | 1 | 存在不通过项（按 `代码 文件 详情` 逐条列出） |
 | 2 | 参数或环境错误 |
 
-校验覆盖：9 个子目录与各自 README（须写明用途）、文件命名 `<编号>-<主题>-v<主>.<次>.md`（纯数字编号即买方字面形态，可加可选域前缀 `OPS-`）、编号与目录区段一致、同一编号或同名文件不得重复、文档头 6 个字段与状态 / 适用环境枚举、修订记录表 5 列（含证据链接列）、检查表 6 列与结果枚举、演练记录 6 个字段、日期 YYYY-MM-DD、时间 24 小时制且带时区、敏感信息（邮箱 / 电话 / 证件号、内网地址、密钥与鉴权头、盘符路径、40 位提交号）与导出产物存在性与文件头。
+校验覆盖：9 个子目录与各自 README（须写明用途）、文件命名 `<编号>-<主题>-v<主>.<次>.md`（纯数字编号即买方字面形态，可加可选域前缀 `OPS-`）、编号与目录区段一致、同一编号或同名文件不得重复、文档头 6 个字段与状态 / 适用环境枚举、修订记录表 5 列（含证据链接列）、检查表 6 列与结果枚举、演练记录 6 个字段、日期 YYYY-MM-DD、时间 24 小时制且带时区、敏感信息（邮箱 / 电话 / 证件号、内网地址、密钥与鉴权头、盘符路径、40 位提交号）与导出产物存在性、文件头、字节数与 sha256（清单 `docs/ops/00-总览/exports/SHA256SUMS.json` 强制，`run_all.ps1 -SkipExport` 同样生效）。
 
 错误码一览（`FAIL <代码> <文件> :: <详情>`）：
 
@@ -132,7 +141,9 @@ git ls-files --eol docs/ops/00-总览/exports
 | DT01 - DT03 | 日期不是 YYYY-MM-DD、时间未带时区或不是 24 小时制 |
 | P01 - P03 | 出现邮箱、电话、证件号样式字符串 |
 | H01 - H04 | 出现内网地址、密钥或鉴权头、盘符绝对路径、40 位十六进制串 |
-| E01 / E02 | 导出产物缺失或文件头损坏 |
+| E01 | 导出产物缺失，或哈希清单缺少条目 / 多出条目 / 无法解析 |
+| E02 | 导出产物文件头损坏、过小，或字节数与清单不符 |
+| E03 | 导出产物 sha256 与清单不符 |
 
 ## 6. 新增一份文档
 
@@ -147,22 +158,24 @@ git ls-files --eol docs/ops/00-总览/exports
 
 ## 8. 完整性校验
 
-本仓库共 51 个受版本控制的文件（`git ls-files | Measure-Object -Line` 可复算；含 `.gitattributes` 与 `docs/checks/` 下五份实测日志）。关键文件的 SHA-256 前 16 位（小写）：
+本仓库共 53 个受版本控制的文件（`git ls-files | Measure-Object -Line` 可复算；含 `.gitattributes` 与 `docs/checks/` 下五份实测日志）。关键文件的 SHA-256 前 16 位（小写）：
 
 | 文件 | SHA-256 前 16 位 |
 | --- | --- |
 | `.gitattributes` | `bb181ce3c2e34173` |
-| `docs/ops/scripts/validate_ops_docs.py` | `dc1c46532833a96b` |
-| `docs/ops/scripts/selftest_negative.py` | `b18e5bdd185f7137` |
+| `docs/ops/scripts/validate_ops_docs.py` | `08a32043d5b1f10c` |
+| `docs/ops/scripts/selftest_negative.py` | `b1b199704bdcba19` |
 | `docs/ops/scripts/export_docs.py` | `e7704785aeb5d940` |
 | `docs/ops/scripts/check_determinism.py` | `9380e6554269f63c` |
+| `docs/ops/scripts/update_manifest.py` | `489cb0359c0f18a8` |
 | `docs/ops/scripts/export_all.py` | `a144a45e83546294` |
-| `run_all.ps1` | `f3bd25de3bb4d903` |
+| `run_all.ps1` | `19fa44074a5fa4b0` |
 | `docs/ops/00-总览/templates/OPS-9001-通用文档模板-v1.0.md` | `df138db38d3e6cad` |
 | `docs/ops/00-总览/templates/OPS-9002-检查表模板-v1.0.md` | `838e0854b58f3675` |
 | `docs/ops/00-总览/templates/OPS-9003-演练记录模板-v1.0.md` | `339ad87bc5d2a963` |
 | `docs/ops/00-总览/exports/OPS-9001-通用文档模板-v1.0.docx` | `22f4315161ae909c` |
 | `docs/ops/00-总览/exports/OPS-9001-通用文档模板-v1.0.pdf` | `fdaaadbc58236ffb` |
+| `docs/ops/00-总览/exports/SHA256SUMS.json` | `62b0dbf1e5c91f94` |
 
 复核方式：`Get-FileHash -Algorithm SHA256 -LiteralPath <文件>`（或 `sha256sum <文件>`）取小写十六进制前 16 位比对；导出的六份产物可用 `python docs/ops/scripts/check_determinism.py` 重新导出并逐字节核对，输出末行为 `determinism=PASS`。
 

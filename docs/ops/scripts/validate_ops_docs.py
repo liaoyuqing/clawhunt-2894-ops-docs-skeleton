@@ -8,6 +8,7 @@
   python docs/ops/scripts/validate_ops_docs.py --root <另一个 ops 目录> --no-hygiene
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -33,6 +34,8 @@ CHECK_RESULTS = ['通过', '不通过', '不适用']
 DRILL_FIELDS = ['演练目标', '场景', '开始与结束时间', '步骤与实际耗时', '是否达标', '问题与改进项']
 REQUIRED_SECTIONS = ['适用范围', '前置条件', '正文', '附录']
 TEMPLATE_NUMBERS = ['9001', '9002', '9003']
+MANIFEST_NAME = 'SHA256SUMS.json'
+SHA256_RE = re.compile(r'^[0-9a-f]{64}$')
 
 NAME_RE = re.compile(r'^(OPS-)?([0-9]{4})-(.+)-v([0-9]+)\.([0-9]+)\.md$')
 TIME_RE = re.compile(r'(?<![0-9])([01]?[0-9]|2[0-3]):([0-5][0-9])(?![0-9:])')
@@ -286,21 +289,63 @@ def check_sensitive(root, repo_root, findings):
             findings.append(('H04_LONG_SHA', rel, '出现 40 位十六进制串'))
 
 
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as handle:
+        for chunk in iter(lambda: handle.read(65536), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def load_manifest(root, export_dir, findings):
+    target = os.path.join(export_dir, MANIFEST_NAME)
+    rel = rel_path(root, target)
+    if not os.path.isfile(target):
+        findings.append(('E01_EXPORT_MANIFEST_MISSING', rel, '缺少导出哈希清单 %s' % MANIFEST_NAME))
+        return None
+    try:
+        data = json.loads(read_text(target))
+        entries = data.get('files')
+        if not isinstance(entries, list) or not entries:
+            raise ValueError('files 必须是非空数组')
+        manifest = {}
+        for item in entries:
+            name = str(item['path']).replace('\\', '/')
+            size = int(item['size'])
+            digest = str(item['sha256']).strip().lower()
+            if size <= 0:
+                raise ValueError('字节数必须为正: %s' % name)
+            if not SHA256_RE.match(digest):
+                raise ValueError('sha256 必须是 64 位小写十六进制: %s' % name)
+            if name in manifest:
+                raise ValueError('清单条目重复: %s' % name)
+            manifest[name] = (size, digest)
+        return manifest
+    except (ValueError, KeyError, TypeError, AttributeError) as error:
+        findings.append(('E01_EXPORT_MANIFEST_MISSING', rel, '清单无法解析: %s' % error))
+        return None
+
+
 def check_exports(root, findings):
     template_dir = os.path.join(root, '00-总览', TEMPLATE_DIR)
     export_dir = os.path.join(root, '00-总览', 'exports')
+    prefix = '00-总览/exports/'
+    expected = []
     for number in TEMPLATE_NUMBERS:
         hits = []
-        for name in sorted(os.listdir(template_dir)):
-            match = NAME_RE.match(name)
-            if match and match.group(2) == number:
-                hits.append(name)
+        if os.path.isdir(template_dir):
+            for name in sorted(os.listdir(template_dir)):
+                match = NAME_RE.match(name)
+                if match and match.group(2) == number:
+                    hits.append(name)
         if not hits:
             findings.append(('E01_EXPORT_MISSING', rel_path(root, template_dir), '缺少模板 %s' % number))
             continue
         stem = os.path.splitext(hits[0])[0]
         for ext in ('.docx', '.pdf'):
-            target = os.path.join(export_dir, stem + ext)
+            name = stem + ext
+            expected.append(prefix + name)
+            target = os.path.join(export_dir, name)
             rel = rel_path(root, target)
             if not os.path.isfile(target):
                 findings.append(('E01_EXPORT_MISSING', rel, '缺少导出产物 %s' % ext))
@@ -315,7 +360,30 @@ def check_exports(root, findings):
                 findings.append(('E02_EXPORT_BAD_MAGIC', rel, '不是有效 PDF 文件头'))
             if ext == '.docx' and not head.startswith(b'PK'):
                 findings.append(('E02_EXPORT_BAD_MAGIC', rel, '不是有效 DOCX 包'))
-
+    manifest = load_manifest(root, export_dir, findings)
+    if manifest is None:
+        return
+    wanted = set(expected)
+    for key in expected:
+        rel = key
+        if key not in manifest:
+            findings.append(('E01_EXPORT_MANIFEST_MISSING', rel, '清单缺少条目'))
+            continue
+        target = os.path.join(root, key.replace('/', os.sep))
+        if not os.path.isfile(target):
+            continue
+        want_size, want_digest = manifest[key]
+        real_size = os.path.getsize(target)
+        if real_size != want_size:
+            findings.append(('E02_EXPORT_SIZE_MISMATCH', rel,
+                             '清单字节数 %d 与实际 %d 不符' % (want_size, real_size)))
+        real_digest = sha256_file(target)
+        if real_digest != want_digest:
+            findings.append(('E03_EXPORT_HASH_MISMATCH', rel,
+                             '清单 sha256 %s… 与实际 %s… 不符' % (want_digest[:16], real_digest[:16])))
+    for key in sorted(manifest):
+        if key not in wanted:
+            findings.append(('E01_EXPORT_MANIFEST_MISSING', key, '清单多出未入库产物条目'))
 
 def validate(root, repo_root=None, check_export=False, hygiene=True):
     root = os.path.abspath(root)

@@ -58,6 +58,8 @@ try {
     Write-Section 'committed artifacts (read only)'
     python docs\ops\scripts\check_determinism.py --read-only --log docs\checks\committed.log
     if ($LASTEXITCODE -ne 0) { $failed = $failed + 1 }
+    python docs\ops\scripts\update_manifest.py --check
+    if ($LASTEXITCODE -ne 0) { $failed = $failed + 1 }
 
     if (-not $SkipExport) {
         Write-Section 'export templates to docx and pdf'
