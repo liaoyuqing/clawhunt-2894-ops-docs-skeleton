@@ -69,7 +69,7 @@ python docs/ops/scripts/selftest_negative.py --log docs/checks/negatives.log
 ```bash
 python docs/ops/scripts/export_docs.py --template 9001
 python docs/ops/scripts/export_docs.py --template 9002 --out-dir docs/ops/00-总览/exports
-python docs/ops/scripts/export_docs.py --src docs/ops/00-总览/templates/OPS-9003-演练记录模板-v1.0.md
+python docs/ops/scripts/export_docs.py --src docs/ops/00-总览/templates/9003-演练记录模板-v1.0.md
 python docs/ops/scripts/export_all.py --log docs/checks/export.log
 ```
 
@@ -122,7 +122,7 @@ git ls-files --eol docs/ops/00-总览/exports
 | 1 | 存在不通过项（按 `代码 文件 详情` 逐条列出） |
 | 2 | 参数或环境错误 |
 
-校验覆盖：9 个子目录与各自 README（须写明用途）、文件命名 `<编号>-<主题>-v<主>.<次>.md`（纯数字编号即买方字面形态，可加可选域前缀 `OPS-`）、编号与目录区段一致、同一编号或同名文件不得重复、文档头 6 个字段与状态 / 适用环境枚举、修订记录表 5 列（含证据链接列）、检查表 6 列与结果枚举、演练记录 6 个字段、日期 YYYY-MM-DD、时间 24 小时制且带时区、敏感信息（邮箱 / 电话 / 证件号、内网地址、密钥与鉴权头、盘符路径、40 位提交号）与导出产物存在性、文件头、字节数与 sha256（清单 `docs/ops/00-总览/exports/SHA256SUMS.json` 强制，`run_all.ps1 -SkipExport` 同样生效）。
+校验覆盖：9 个子目录与各自 README（须写明用途）、文件命名 `<编号>-<主题>-v<主>.<次>.md`（纯数字编号，买方字面形态）、编号与目录区段一致、同一编号或同名文件不得重复、文档头 6 个字段与状态 / 适用环境枚举、修订记录表 5 列（含证据链接列）、检查表 6 列与结果枚举、演练记录 6 个字段、日期 YYYY-MM-DD、时间 24 小时制且带时区、敏感信息（邮箱 / 电话 / 证件号、内网地址、密钥与鉴权头、盘符路径、40 位提交号）与导出产物存在性、文件头、字节数与 sha256（清单 `docs/ops/00-总览/exports/SHA256SUMS.json` 强制，`run_all.ps1 -SkipExport` 同样生效）。
 
 错误码一览（`FAIL <代码> <文件> :: <详情>`）：
 
@@ -147,8 +147,8 @@ git ls-files --eol docs/ops/00-总览/exports
 
 ## 6. 新增一份文档
 
-1. 复制 `docs/ops/00-总览/templates/OPS-9001-通用文档模板-v1.0.md` 到目标子目录。
-2. 命名为 `<区段><序号>-<主题>-v<主>.<次>.md`（推荐加可选前缀 `OPS-`，纯数字形态同样合法），区段与子目录一致（10-试运行 用 1xxx，20-上线与切换 用 2xxx，依此类推）。
+1. 复制 `docs/ops/00-总览/templates/9001-通用文档模板-v1.0.md` 到目标子目录。
+2. 命名为 `<区段><序号>-<主题>-v<主>.<次>.md`（纯数字编号，不加任何前缀），区段与子目录一致（10-试运行 用 1xxx，20-上线与切换 用 2xxx，依此类推）。
 3. 填写文档头、修订记录与正文；日期写 YYYY-MM-DD，时间写 24 小时制并带时区，例如 09:30 (UTC+8)。
 4. 跑 `python docs/ops/scripts/validate_ops_docs.py`，退出码 0 再提交。
 
@@ -163,19 +163,19 @@ git ls-files --eol docs/ops/00-总览/exports
 | 文件 | SHA-256 前 16 位 |
 | --- | --- |
 | `.gitattributes` | `bb181ce3c2e34173` |
-| `docs/ops/scripts/validate_ops_docs.py` | `08a32043d5b1f10c` |
-| `docs/ops/scripts/selftest_negative.py` | `b1b199704bdcba19` |
-| `docs/ops/scripts/export_docs.py` | `e7704785aeb5d940` |
+| `docs/ops/scripts/validate_ops_docs.py` | `321a64c4a6882d3e` |
+| `docs/ops/scripts/selftest_negative.py` | `5d55089d2aef44e5` |
+| `docs/ops/scripts/export_docs.py` | `d243e3aacb294ccd` |
 | `docs/ops/scripts/check_determinism.py` | `9380e6554269f63c` |
 | `docs/ops/scripts/update_manifest.py` | `489cb0359c0f18a8` |
 | `docs/ops/scripts/export_all.py` | `a144a45e83546294` |
 | `run_all.ps1` | `19fa44074a5fa4b0` |
-| `docs/ops/00-总览/templates/OPS-9001-通用文档模板-v1.0.md` | `df138db38d3e6cad` |
-| `docs/ops/00-总览/templates/OPS-9002-检查表模板-v1.0.md` | `838e0854b58f3675` |
-| `docs/ops/00-总览/templates/OPS-9003-演练记录模板-v1.0.md` | `339ad87bc5d2a963` |
-| `docs/ops/00-总览/exports/OPS-9001-通用文档模板-v1.0.docx` | `22f4315161ae909c` |
-| `docs/ops/00-总览/exports/OPS-9001-通用文档模板-v1.0.pdf` | `fdaaadbc58236ffb` |
-| `docs/ops/00-总览/exports/SHA256SUMS.json` | `62b0dbf1e5c91f94` |
+| `docs/ops/00-总览/templates/9001-通用文档模板-v1.0.md` | `93a19c53c3828588` |
+| `docs/ops/00-总览/templates/9002-检查表模板-v1.0.md` | `334b23f0237e5383` |
+| `docs/ops/00-总览/templates/9003-演练记录模板-v1.0.md` | `07a654f5cf5fe621` |
+| `docs/ops/00-总览/exports/9001-通用文档模板-v1.0.docx` | `4ec047a712282c14` |
+| `docs/ops/00-总览/exports/9001-通用文档模板-v1.0.pdf` | `9f82d0df86699134` |
+| `docs/ops/00-总览/exports/SHA256SUMS.json` | `71975d5ac9607f78` |
 
 复核方式：`Get-FileHash -Algorithm SHA256 -LiteralPath <文件>`（或 `sha256sum <文件>`）取小写十六进制前 16 位比对；导出的六份产物可用 `python docs/ops/scripts/check_determinism.py` 重新导出并逐字节核对，输出末行为 `determinism=PASS`。
 

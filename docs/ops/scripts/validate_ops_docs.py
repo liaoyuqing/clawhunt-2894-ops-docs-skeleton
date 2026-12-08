@@ -420,7 +420,7 @@ def validate(root, repo_root=None, check_export=False, hygiene=True):
         names.setdefault(name, []).append(rel)
         match = NAME_RE.match(name)
         if not match:
-            findings.append(('N01_BAD_NAME', rel, '文件名不符合 <编号>-<主题>-v<主>.<次>.md（编号可带 OPS- 前缀）'))
+            findings.append(('N01_BAD_NAME', rel, '文件名不符合 <编号>-<主题>-v<主>.<次>.md'))
             continue
         number = match.group(2)
         numbers.setdefault(number, []).append(rel)

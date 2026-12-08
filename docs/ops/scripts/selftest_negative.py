@@ -142,67 +142,67 @@ def case_readme_vague(root):
 
 
 def case_bad_name(root):
-    src = doc(root, '10-试运行', 'OPS-1001')
+    src = doc(root, '10-试运行', '1001')
     os.rename(src, os.path.join(os.path.dirname(src), '1001-试运行计划_v1.md'))
 
 
 def case_no_topic(root):
-    src = doc(root, '10-试运行', 'OPS-1001')
+    src = doc(root, '10-试运行', '1001')
     os.rename(src, os.path.join(os.path.dirname(src), '1001-v1.0.md'))
 
 
 def case_no_version(root):
-    src = doc(root, '10-试运行', 'OPS-1001')
+    src = doc(root, '10-试运行', '1001')
     os.rename(src, os.path.join(os.path.dirname(src), '1001-试运行计划.md'))
 
 
 # 正向用例：买方字面形态（纯数字编号）必须零 finding。
 def ok_plain_number(root):
-    src = doc(root, '10-试运行', 'OPS-1001')
+    src = doc(root, '10-试运行', '1001')
     os.rename(src, os.path.join(os.path.dirname(src), '1001-试运行计划-v1.0.md'))
 
 
 def ok_plain_template(root):
-    src = doc(root, os.path.join('00-总览', TEMPLATE_DIR), 'OPS-9001')
+    src = doc(root, os.path.join('00-总览', TEMPLATE_DIR), '9001')
     new_stem = '9001-通用文档模板-v1.0'
     os.rename(src, os.path.join(os.path.dirname(src), new_stem + '.md'))
     export_dir = os.path.join(ops_dir(root), '00-总览', 'exports')
     for ext in ('.docx', '.pdf'):
-        old = os.path.join(export_dir, 'OPS-9001-通用文档模板-v1.0' + ext)
+        old = os.path.join(export_dir, '9001-通用文档模板-v1.0' + ext)
         if os.path.isfile(old):
             os.rename(old, os.path.join(export_dir, new_stem + ext))
-    rename_manifest(root, 'OPS-9001-通用文档模板-v1.0', new_stem)
+    rename_manifest(root, '9001-通用文档模板-v1.0', new_stem)
 
 
 def case_wrong_segment(root):
-    src = doc(root, '60-应急预案', 'OPS-6001')
-    shutil.copyfile(src, os.path.join(os.path.dirname(src), 'OPS-1009-编号跑出区段-v1.0.md'))
+    src = doc(root, '60-应急预案', '6001')
+    shutil.copyfile(src, os.path.join(os.path.dirname(src), '1009-编号跑出区段-v1.0.md'))
 
 
 def case_dup_number(root):
-    src = doc(root, '10-试运行', 'OPS-1001')
-    shutil.copyfile(src, os.path.join(os.path.dirname(src), 'OPS-1001-第二份-v1.0.md'))
+    src = doc(root, '10-试运行', '1001')
+    shutil.copyfile(src, os.path.join(os.path.dirname(src), '1001-第二份-v1.0.md'))
 
 
 def case_dup_filename(root):
-    src = doc(root, '50-运维手册', 'OPS-5001')
+    src = doc(root, '50-运维手册', '5001')
     shutil.copyfile(src, os.path.join(ops_dir(root), '40-值守', os.path.basename(src)))
 
 
 def case_header_field(root):
-    drop_row(doc(root, '50-运维手册', 'OPS-5001'), '负责角色')
+    drop_row(doc(root, '50-运维手册', '5001'), '负责角色')
 
 
 def case_bad_status(root):
-    set_header(doc(root, '50-运维手册', 'OPS-5001'), '状态', '已归档')
+    set_header(doc(root, '50-运维手册', '5001'), '状态', '已归档')
 
 
 def case_bad_env(root):
-    set_header(doc(root, '50-运维手册', 'OPS-5001'), '适用环境', '预发')
+    set_header(doc(root, '50-运维手册', '5001'), '适用环境', '预发')
 
 
 def case_no_revision(root):
-    path = doc(root, '50-运维手册', 'OPS-5001')
+    path = doc(root, '50-运维手册', '5001')
     text = read_text(path)
     start = text.index('## 修订记录')
     end = text.index('## 适用范围')
@@ -210,23 +210,23 @@ def case_no_revision(root):
 
 
 def case_revision_no_evidence(root):
-    drop_column(doc(root, '50-运维手册', 'OPS-5001'), '修订说明', '证据链接')
+    drop_column(doc(root, '50-运维手册', '5001'), '修订说明', '证据链接')
 
 
 def case_template_9001_evidence(root):
-    drop_column(doc(root, os.path.join('00-总览', TEMPLATE_DIR), 'OPS-9001'), '修订说明', '证据链接')
+    drop_column(doc(root, os.path.join('00-总览', TEMPLATE_DIR), '9001'), '修订说明', '证据链接')
 
 
 def case_template_9002_evidence(root):
-    drop_column(doc(root, os.path.join('00-总览', TEMPLATE_DIR), 'OPS-9002'), '修订说明', '证据链接')
+    drop_column(doc(root, os.path.join('00-总览', TEMPLATE_DIR), '9002'), '修订说明', '证据链接')
 
 
 def case_template_9003_evidence(root):
-    drop_column(doc(root, os.path.join('00-总览', TEMPLATE_DIR), 'OPS-9003'), '修订说明', '证据链接')
+    drop_column(doc(root, os.path.join('00-总览', TEMPLATE_DIR), '9003'), '修订说明', '证据链接')
 
 
 def case_determinism_tamper(root):
-    target = os.path.join(ops_dir(root), '00-总览', 'exports', 'OPS-9001-通用文档模板-v1.0.docx')
+    target = os.path.join(ops_dir(root), '00-总览', 'exports', '9001-通用文档模板-v1.0.docx')
     with open(target, 'r+b') as handle:
         handle.seek(64)
         value = handle.read(1)
@@ -242,7 +242,7 @@ def determinism_check_fails(root):
 
 
 def case_pdf_crlf(root):
-    target = os.path.join(ops_dir(root), '00-总览', 'exports', 'OPS-9001-通用文档模板-v1.0.pdf')
+    target = os.path.join(ops_dir(root), '00-总览', 'exports', '9001-通用文档模板-v1.0.pdf')
     with open(target, 'rb') as handle:
         data = handle.read()
     with open(target, 'wb') as handle:
@@ -250,7 +250,7 @@ def case_pdf_crlf(root):
 
 
 def case_pdf_no_magic(root):
-    target = os.path.join(ops_dir(root), '00-总览', 'exports', 'OPS-9003-演练记录模板-v1.0.pdf')
+    target = os.path.join(ops_dir(root), '00-总览', 'exports', '9003-演练记录模板-v1.0.pdf')
     with open(target, 'rb') as handle:
         data = handle.read()
     with open(target, 'wb') as handle:
@@ -258,7 +258,7 @@ def case_pdf_no_magic(root):
 
 
 def case_docx_not_zip(root):
-    target = os.path.join(ops_dir(root), '00-总览', 'exports', 'OPS-9002-检查表模板-v1.0.docx')
+    target = os.path.join(ops_dir(root), '00-总览', 'exports', '9002-检查表模板-v1.0.docx')
     with open(target, 'rb') as handle:
         data = handle.read()
     with open(target, 'wb') as handle:
@@ -298,7 +298,7 @@ def rename_manifest(root, old_stem, new_stem):
 
 
 def case_export_hash_tamper(root):
-    target = os.path.join(export_dir(root), 'OPS-9001-通用文档模板-v1.0.pdf')
+    target = os.path.join(export_dir(root), '9001-通用文档模板-v1.0.pdf')
     with open(target, 'r+b') as handle:
         handle.seek(0, os.SEEK_END)
         size = handle.tell()
@@ -310,7 +310,7 @@ def case_export_hash_tamper(root):
 
 def case_manifest_missing_entry(root):
     data = read_manifest(root)
-    data['files'] = [item for item in data['files'] if 'OPS-9002' not in item['path']]
+    data['files'] = [item for item in data['files'] if '9002' not in item['path']]
     write_manifest(root, data)
 
 
@@ -326,75 +326,75 @@ def case_manifest_size_tamper(root):
     write_manifest(root, data)
 
 def case_version_mismatch(root):
-    set_header(doc(root, '50-运维手册', 'OPS-5001'), '版本', 'v2.3')
+    set_header(doc(root, '50-运维手册', '5001'), '版本', 'v2.3')
 
 
 def case_number_mismatch(root):
-    set_header(doc(root, '20-上线与切换', 'OPS-2001'), '文档编号', 'OPS-2099')
+    set_header(doc(root, '20-上线与切换', '2001'), '文档编号', '2099')
 
 
 def case_template_section(root):
-    drop_section(doc(root, os.path.join('00-总览', TEMPLATE_DIR), 'OPS-9001'), '附录')
+    drop_section(doc(root, os.path.join('00-总览', TEMPLATE_DIR), '9001'), '附录')
 
 
 def case_check_columns(root):
-    drop_column(doc(root, '10-试运行', 'OPS-1002'), '检查项', '判定方式')
+    drop_column(doc(root, '10-试运行', '1002'), '检查项', '判定方式')
 
 
 def case_check_evidence(root):
-    drop_column(doc(root, '10-试运行', 'OPS-1002'), '检查项', '证据链接')
+    drop_column(doc(root, '10-试运行', '1002'), '检查项', '证据链接')
 
 
 def case_check_result(root):
-    edit(doc(root, '10-试运行', 'OPS-1002'), '| 通过 |', '| 已通过 |')
+    edit(doc(root, '10-试运行', '1002'), '| 通过 |', '| 已通过 |')
 
 
 def case_drill_field(root):
-    drop_row(doc(root, '70-演练记录', 'OPS-7001'), '是否达标')
+    drop_row(doc(root, '70-演练记录', '7001'), '是否达标')
 
 
 def case_email(root):
-    append(doc(root, '50-运维手册', 'OPS-5001'), '\n联系人：' + 'ops' + chr(64) + 'example' + chr(46) + 'com\n')
+    append(doc(root, '50-运维手册', '5001'), '\n联系人：' + 'ops' + chr(64) + 'example' + chr(46) + 'com\n')
 
 
 def case_phone(root):
-    append(doc(root, '50-运维手册', 'OPS-5001'), '\n热线：' + '138' + '0000' + '1234' + '\n')
+    append(doc(root, '50-运维手册', '5001'), '\n热线：' + '138' + '0000' + '1234' + '\n')
 
 
 def case_id_like(root):
-    append(doc(root, '50-运维手册', 'OPS-5001'), '\n证件：' + '1101' + '0519' + '9001' + '0139' + '57' + '\n')
+    append(doc(root, '50-运维手册', '5001'), '\n证件：' + '1101' + '0519' + '9001' + '0139' + '57' + '\n')
 
 
 def case_local_ip(root):
-    append(doc(root, '50-运维手册', 'OPS-5001'), '\n入口：' + '.'.join(['10', '20', '30', '40']) + '\n')
+    append(doc(root, '50-运维手册', '5001'), '\n入口：' + '.'.join(['10', '20', '30', '40']) + '\n')
 
 
 def case_secret(root):
-    append(doc(root, '50-运维手册', 'OPS-5001'),
+    append(doc(root, '50-运维手册', '5001'),
            '\n' + 'cph' + '_' + '9f3ab77c' + ' 与 ' + 'Bea' + 'rer ' + 'abcdef0123456789' + '\n')
 
 
 def case_abs_path(root):
-    append(doc(root, '50-运维手册', 'OPS-5001'), '\n脚本：' + 'C' + ':' + '\\' + 'temp\\check.ps1\n')
+    append(doc(root, '50-运维手册', '5001'), '\n脚本：' + 'C' + ':' + '\\' + 'temp\\check.ps1\n')
 
 
 def case_long_sha(root):
-    append(doc(root, '50-运维手册', 'OPS-5001'), '\n提交：' + 'a' * 40 + '\n')
+    append(doc(root, '50-运维手册', '5001'), '\n提交：' + 'a' * 40 + '\n')
 
 
 def case_export_missing(root):
     target = os.path.join(ops_dir(root), '00-总览', 'exports')
-    victims = sorted(glob.glob(os.path.join(target, 'OPS-9002-*.docx')))
+    victims = sorted(glob.glob(os.path.join(target, '9002-*.docx')))
     if not victims:
-        raise AssertionError('fixture missing: exports/OPS-9002 docx')
+        raise AssertionError('fixture missing: exports/9002 docx')
     os.remove(victims[0])
 
 
 def case_export_bad_magic(root):
     target = os.path.join(ops_dir(root), '00-总览', 'exports')
-    victims = sorted(glob.glob(os.path.join(target, 'OPS-9003-*.pdf')))
+    victims = sorted(glob.glob(os.path.join(target, '9003-*.pdf')))
     if not victims:
-        raise AssertionError('fixture missing: exports/OPS-9003 pdf')
+        raise AssertionError('fixture missing: exports/9003 pdf')
     with open(victims[0], 'wb') as handle:
         handle.write(b'not a pdf')
 

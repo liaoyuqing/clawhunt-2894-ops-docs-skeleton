@@ -1,10 +1,10 @@
 READONLY root=.
 READONLY dir=docs/ops/00-总览/exports
-READONLY ARTIFACT docx OPS-9001-通用文档模板-v1.0.docx                                  size=38912  sha256=22f4315161ae909cca5293a705a6a7b0546bb9ccbf340a493ed4fa24111e4c27 status=PASS
-READONLY ARTIFACT pdf  OPS-9001-通用文档模板-v1.0.pdf                                   size=6796   sha256=fdaaadbc58236ffb4f841be165dcb1a9dc9ee94f6e21ab038b1962f904d0afe5 status=PASS
-READONLY ARTIFACT docx OPS-9002-检查表模板-v1.0.docx                                   size=38903  sha256=2c42c5c52208ca9d299a0b2b5d23e31751cae7956d13dc084fa82a0eacd73cc7 status=PASS
-READONLY ARTIFACT pdf  OPS-9002-检查表模板-v1.0.pdf                                    size=7335   sha256=499ded69fcda9c88c29d76caa11350377115c0b66087dcccacbe2303e1a0bbd3 status=PASS
-READONLY ARTIFACT docx OPS-9003-演练记录模板-v1.0.docx                                  size=39328  sha256=b6ef848ae69085bdda47dc26fed3b0e937f0c0eef2cf5113e652ac593a73882b status=PASS
-READONLY ARTIFACT pdf  OPS-9003-演练记录模板-v1.0.pdf                                   size=8031   sha256=cf3933b59f9fd6fa5595d718c27ed279b4e26eb97ba5fc25792f5a70a806c9ac status=PASS
+READONLY ARTIFACT docx 9001-通用文档模板-v1.0.docx                                      size=38907  sha256=4ec047a712282c14455a5e27746e43dac7381c0796476d3582b8597b87257aa1 status=PASS
+READONLY ARTIFACT pdf  9001-通用文档模板-v1.0.pdf                                       size=6786   sha256=9f82d0df86699134bb36c127335abe8087927c2906d9657444c1af2a4c5b9056 status=PASS
+READONLY ARTIFACT docx 9002-检查表模板-v1.0.docx                                       size=38895  sha256=21ed73144ca6b4ab5c63ec76279bbca2db0624c6d3bafd073704053b74889cb4 status=PASS
+READONLY ARTIFACT pdf  9002-检查表模板-v1.0.pdf                                        size=7138   sha256=74ba8bbabfd04e333be98e7aa4b9c007042a22f6dddc55d838f96f7a85db5714 status=PASS
+READONLY ARTIFACT docx 9003-演练记录模板-v1.0.docx                                      size=39316  sha256=c0bb47591b0429ee00017ed3a3dbea402058a26e3a81dc7f61710ad3ad3f30f1 status=PASS
+READONLY ARTIFACT pdf  9003-演练记录模板-v1.0.pdf                                       size=7997   sha256=313223a693fe1ee12ec0b0585cea8394b4c670a94b2d77b3d3eabfc347d276ae status=PASS
 READONLY CHECK PASS 6 份二进制结构合法（PDF xref 偏移、DOCX zip）
 determinism=READONLY-PASS

@@ -4,7 +4,7 @@
 
 用法:
   python docs/ops/scripts/export_docs.py --template 9001
-  python docs/ops/scripts/export_docs.py --src docs/ops/00-总览/templates/OPS-9002-检查表模板-v1.0.md
+  python docs/ops/scripts/export_docs.py --src docs/ops/00-总览/templates/9002-检查表模板-v1.0.md
   python docs/ops/scripts/export_docs.py --template 9003 --format pdf --out-dir <dir>
 """
 import argparse
@@ -41,7 +41,7 @@ def title_of(blocks):
 
 
 def resolve_template(template_id):
-    pattern = os.path.join(OPS_ROOT, '00-总览', 'templates', 'OPS-%s-*.md' % template_id)
+    pattern = os.path.join(OPS_ROOT, '00-总览', 'templates', '%s-*.md' % template_id)
     hits = sorted(glob.glob(pattern))
     if not hits:
         raise SystemExit('template not found: %s' % pattern)
