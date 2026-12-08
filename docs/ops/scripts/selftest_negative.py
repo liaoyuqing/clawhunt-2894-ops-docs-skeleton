@@ -13,6 +13,7 @@ import os
 import re
 import shutil
 import sys
+import subprocess
 import tempfile
 
 try:
@@ -210,6 +211,32 @@ def case_revision_no_evidence(root):
     drop_column(doc(root, '50-运维手册', 'OPS-5001'), '修订说明', '证据链接')
 
 
+def case_template_9001_evidence(root):
+    drop_column(doc(root, os.path.join('00-总览', TEMPLATE_DIR), 'OPS-9001'), '修订说明', '证据链接')
+
+
+def case_template_9002_evidence(root):
+    drop_column(doc(root, os.path.join('00-总览', TEMPLATE_DIR), 'OPS-9002'), '修订说明', '证据链接')
+
+
+def case_template_9003_evidence(root):
+    drop_column(doc(root, os.path.join('00-总览', TEMPLATE_DIR), 'OPS-9003'), '修订说明', '证据链接')
+
+
+def case_determinism_tamper(root):
+    target = os.path.join(ops_dir(root), '00-总览', 'exports', 'OPS-9001-通用文档模板-v1.0.docx')
+    with open(target, 'r+b') as handle:
+        handle.seek(64)
+        value = handle.read(1)
+        handle.seek(64)
+        handle.write(bytes([value[0] ^ 0x01]))
+
+
+def determinism_check_fails(root):
+    script = os.path.join(ops_dir(root), 'scripts', 'check_determinism.py')
+    proc = subprocess.run([sys.executable, script], cwd=root, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, text=True, encoding='utf-8')
+    return proc.returncode != 0 and 'determinism=FAIL' in proc.stdout
 def case_version_mismatch(root):
     set_header(doc(root, '50-运维手册', 'OPS-5001'), '版本', 'v2.3')
 
@@ -302,6 +329,9 @@ CASES = [
     ('适用环境写出枚举之外', 'T03_BAD_ENV', case_bad_env, False, True),
     ('整张修订记录表被删除', 'T04_REVISION_TABLE', case_no_revision, False, True),
     ('修订记录缺证据链接列', 'T05_REV_EVIDENCE_COLUMN', case_revision_no_evidence, False, True),
+    ('9001 模板缺证据链接列', 'T05_REV_EVIDENCE_COLUMN', case_template_9001_evidence, False, True),
+    ('9002 模板缺证据链接列', 'T05_REV_EVIDENCE_COLUMN', case_template_9002_evidence, False, True),
+    ('9003 模板缺证据链接列', 'T05_REV_EVIDENCE_COLUMN', case_template_9003_evidence, False, True),
     ('文档头版本与文件名不符', 'T06_VERSION_MISMATCH', case_version_mismatch, False, True),
     ('文档头编号与文件名不符', 'T07_NUMBER_MISMATCH', case_number_mismatch, False, True),
     ('模板缺附录章节', 'T08_MISSING_SECTION', case_template_section, False, True),
@@ -318,10 +348,13 @@ CASES = [
     ('正文出现 40 位提交号', 'H04_LONG_SHA', case_long_sha, False, True),
     ('导出产物缺失', 'E01_EXPORT_MISSING', case_export_missing, True, True),
     ('导出产物文件头损坏', 'E02_EXPORT_BAD_MAGIC', case_export_bad_magic, True, True),
+    ('产物被改一字节后确定性检查必须红', 'DETERMINISM_FAIL', case_determinism_tamper, False, False),
 ]
 
 
 def run_case(root, index, mutate, expected, check_export, hygiene):
+    if expected == 'DETERMINISM_FAIL':
+        return [], determinism_check_fails(root)
     findings = validate(ops_dir(root), repo_root=root, check_export=check_export, hygiene=hygiene)
     codes = [item[0] for item in findings]
     if expected is None:

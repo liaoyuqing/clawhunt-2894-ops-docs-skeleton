@@ -11,6 +11,7 @@ import argparse
 import glob
 import os
 import sys
+import zipfile
 
 from reportlab import rl_config
 
@@ -48,6 +49,23 @@ def resolve_template(template_id):
 
 
 # ---------- Word ----------
+
+def stabilize_docx(path):
+    """固定 zip 条目时间戳、顺序与压缩级别，使同输入两次导出的 docx 字节一致。"""
+    with zipfile.ZipFile(path, 'r') as src:
+        names = src.namelist()
+        payload = dict((name, src.read(name)) for name in names)
+    order = [name for name in names if name == '[Content_Types].xml']
+    order += sorted(name for name in names if name != '[Content_Types].xml')
+    tmp = path + '.tmp'
+    with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as dst:
+        for name in order:
+            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o600 << 16
+            dst.writestr(info, payload[name])
+    os.replace(tmp, path)
+
 
 def export_docx(blocks, out_path, title):
     from docx import Document
@@ -155,6 +173,7 @@ def export_docx(blocks, out_path, title):
     props.last_modified_by = '交付角色'
     props.comments = '由 export_docs.py 从 Markdown 生成'
     doc.save(out_path)
+    stabilize_docx(out_path)
 
 
 # ---------- PDF ----------

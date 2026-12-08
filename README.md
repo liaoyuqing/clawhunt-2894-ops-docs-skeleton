@@ -1,6 +1,6 @@
 # 会员空间平台 · 上线文档库骨架
 
-试运行、上线切换、回滚、值守、运维手册、应急预案与演练记录的统一文档库骨架：目录结构、命名规范、统一文档模板，以及可复跑的结构 / 命名 / 模板字段校验脚本与 Markdown 导出 Word、PDF 的工具链。
+试运行、上线切换、回滚、值守、运维手册、应急预案与演练记录的统一文档库骨架：目录结构、命名规范、统一文档模板，以及可复跑的结构 / 命名 / 模板字段校验脚本与 Markdown 导出 Word、PDF 的工具链，导出结果经字节级确定性检查。
 
 示例数据全部虚构，人员一律只写角色，不出现姓名、电话与邮箱。
 
@@ -10,7 +10,7 @@
 .
 ├─ README.md                     本文件：安装、运行、校验与导出命令
 ├─ requirements.txt              导出工具链依赖（python-docx、reportlab）
-├─ run_all.ps1                   一键校验 + 负向自测 + 导出（Windows PowerShell 5.1）
+├─ run_all.ps1                   一键导出 + 确定性检查 + 校验 + 负向自测（PowerShell 5.1）
 ├─ run_all.cmd                   run_all.ps1 的 CMD 包装
 ├─ docs/
 │  ├─ ops/                       上线与运维文档库
@@ -23,8 +23,8 @@
 │  │  ├─ 50-运维手册/            日常运维手册
 │  │  ├─ 60-应急预案/            故障应急预案
 │  │  ├─ 70-演练记录/            回滚演练与应急演练记录
-│  │  └─ scripts/                校验、负向自测与导出脚本
-│  └─ checks/                    校验与导出的实测输出（证据）
+│  │  └─ scripts/                校验、负向自测、导出与确定性检查脚本
+│  └─ checks/                    校验、自测、导出与确定性检查的实测输出（证据）
 └─ (以上 9 个子目录均含 README 说明用途)
 ```
 
@@ -44,7 +44,7 @@ python -m pip install -r requirements.txt
 powershell -ExecutionPolicy Bypass -File run_all.ps1
 ```
 
-脚本依次执行：依赖自检、把三份模板导出为 Word 与 PDF、结构 / 命名 / 模板字段 / 日期时间 / 敏感信息 / 导出产物校验、29 条负向用例自测，最后输出汇总；全部通过时退出码 0，任一环节失败退出码 1，缺少 Python 或依赖退出码 2。实测输出见 `docs/checks/` 下三份日志。
+脚本依次执行：依赖自检、把三份模板导出为 Word 与 PDF、导出确定性检查（连导两遍逐字节比对并与仓库内产物核对）、结构 / 命名 / 模板字段 / 日期时间 / 敏感信息 / 导出产物校验、37 条负向用例自测，最后输出汇总；全部通过时退出码 0，任一环节失败退出码 1，缺少 Python 或依赖退出码 2。实测输出见 `docs/checks/` 下四份日志。
 
 ## 4. 逐条命令
 
@@ -72,7 +72,17 @@ python docs/ops/scripts/export_all.py --log docs/checks/export.log
 
 `--template` 取 9001 / 9002 / 9003，分别对应通用文档模板、检查表模板、演练记录模板；导出产物写到 `docs/ops/00-总览/exports/`，文件名与源文件同名，扩展名为 `.docx` 与 `.pdf`。仓库已附三份模板共 6 个导出样例。
 
-导出工具说明：使用开源库 `python-docx`（Word）与 `reportlab`（PDF，内置中文 CID 字体 STSong-Light），纯本地转换、无需 Office、无需 pandoc；导出为确定性输出（同一输入两次导出字节一致），便于逐次比对。
+导出工具说明：使用开源库 `python-docx`（Word）与 `reportlab`（PDF，内置 CMap CID 字体 STSong-Light，不读系统字体文件、不联网、无外部字体依赖），纯本地转换、无需 Office、无需 pandoc。
+
+导出结果是字节级确定的：PDF 通过 `rl_config.invariant = 1` 固定创建时间与文档 ID；DOCX 保存后由 `stabilize_docx()` 以固定条目时间戳（1980-01-01）、固定条目顺序与固定压缩级别重打包 zip，XML 内容原样搬运。同一输入、同一依赖版本下两次导出的 `.docx` 与 `.pdf` 的 sha256 均相同；`check_determinism.py` 每次运行都会重导两遍并断言这一点。
+
+### 4.4 确定性检查（导出可复现）
+
+```bash
+python docs/ops/scripts/check_determinism.py --log docs/checks/determinism.log
+```
+
+输出含每份产物的 `size` 与 `sha256`、`CHECK docx-bytes=PASS pdf-bytes=PASS`、`COMMITTED PASS`（仓库内产物与重新导出一致）与末行 `determinism=PASS`；失败时末行为 `determinism=FAIL`、退出码 1。`--no-committed` 可跳过与仓库产物的比对。
 
 ## 5. 校验项与退出码
 
@@ -93,7 +103,7 @@ python docs/ops/scripts/export_all.py --log docs/checks/export.log
 | N01 / N02 | 文件名不符合命名规范 / 编号与目录区段不符 |
 | N03 / N04 | 文档编号重复 / 文件名重复 |
 | T01 - T03 | 文档头字段缺失、状态或适用环境超出枚举 |
-| T04 / T05 | 修订记录表缺失或缺少证据链接列 |
+| T04 / T05 | 修订记录表缺失或缺少证据链接列（每份 Markdown 都会检查，三份模板各有专门负向用例） |
 | T06 / T07 | 文档头版本或编号与文件名不一致 |
 | T08 | 模板缺少约定章节 |
 | C01 - C03 | 检查表列不符、缺证据链接列、结果取值超出枚举 |

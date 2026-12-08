@@ -61,6 +61,10 @@ try {
         if ($LASTEXITCODE -ne 0) { $failed = $failed + 1 }
     }
 
+    Write-Section 'export determinism'
+    python docs\ops\scripts\check_determinism.py --log docs\checks\determinism.log
+    if ($LASTEXITCODE -ne 0) { $failed = $failed + 1 }
+
     Write-Section 'validate structure, naming, templates, dates, hygiene'
     python docs\ops\scripts\validate_ops_docs.py --check-exports --log docs\checks\validate.log
     if ($LASTEXITCODE -ne 0) { $failed = $failed + 1 }
