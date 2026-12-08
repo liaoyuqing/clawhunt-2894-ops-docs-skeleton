@@ -44,7 +44,7 @@ python -m pip install -r requirements.txt
 powershell -ExecutionPolicy Bypass -File run_all.ps1
 ```
 
-脚本依次执行：依赖自检、把三份模板导出为 Word 与 PDF、导出确定性检查（连导两遍逐字节比对并与仓库内产物核对）、结构 / 命名 / 模板字段 / 日期时间 / 敏感信息 / 导出产物校验、37 条负向用例自测，最后输出汇总；全部通过时退出码 0，任一环节失败退出码 1，缺少 Python 或依赖退出码 2。实测输出见 `docs/checks/` 下四份日志。
+脚本依次执行：依赖自检、把三份模板导出为 Word 与 PDF、导出确定性检查（连导两遍逐字节比对并与仓库内产物核对）、结构 / 命名 / 模板字段 / 日期时间 / 敏感信息 / 导出产物校验、37 条用例自测（2 条正向 + 35 条负向），最后输出汇总；全部通过时退出码 0，任一环节失败退出码 1，缺少 Python 或依赖退出码 2。实测输出见 `docs/checks/` 下四份日志。
 
 ## 4. 逐条命令
 
@@ -123,3 +123,25 @@ python docs/ops/scripts/check_determinism.py --log docs/checks/determinism.log
 ## 7. 依赖其他工单的接口
 
 本单为纯文档与工具链交付，不依赖任何其他工单的业务接口；如后续文档需要引用其他工单的接口说明，在本节追加对接点（接口名、提供方、桩状态）。
+
+## 8. 完整性校验
+
+本仓库共 49 个受版本控制的文件（`git ls-files | Measure-Object -Line` 可复算）。关键文件的 SHA-256 前 16 位（小写）：
+
+| 文件 | SHA-256 前 16 位 |
+| --- | --- |
+| `docs/ops/scripts/validate_ops_docs.py` | `dc1c46532833a96b` |
+| `docs/ops/scripts/selftest_negative.py` | `1b24cd386f772969` |
+| `docs/ops/scripts/export_docs.py` | `e7704785aeb5d940` |
+| `docs/ops/scripts/check_determinism.py` | `a1543977dae095e0` |
+| `docs/ops/scripts/export_all.py` | `a144a45e83546294` |
+| `run_all.ps1` | `02fb7dbecfa03658` |
+| `docs/ops/00-总览/templates/OPS-9001-通用文档模板-v1.0.md` | `df138db38d3e6cad` |
+| `docs/ops/00-总览/templates/OPS-9002-检查表模板-v1.0.md` | `838e0854b58f3675` |
+| `docs/ops/00-总览/templates/OPS-9003-演练记录模板-v1.0.md` | `339ad87bc5d2a963` |
+| `docs/ops/00-总览/exports/OPS-9001-通用文档模板-v1.0.docx` | `22f4315161ae909c` |
+| `docs/ops/00-总览/exports/OPS-9001-通用文档模板-v1.0.pdf` | `fdaaadbc58236ffb` |
+
+复核方式：`Get-FileHash -Algorithm SHA256 -LiteralPath <文件>`（或 `sha256sum <文件>`）取小写十六进制前 16 位比对；导出的六份产物可用 `python docs/ops/scripts/check_determinism.py` 重新导出并逐字节核对，输出末行为 `determinism=PASS`。
+
+整树压缩包的字节数与 sha256 会随每次提交变化，故不写入仓库；交付正文与 `REVIEW.md` 记录最终提交的实测值，复核时按该提交从 `codeload` 下载 tar 后比对。上面的文件级锚点不随文档说明变更，可长期复核。
