@@ -1,0 +1,7 @@
+EXPORT OK   docx docs/ops/00-总览/exports/OPS-9001-通用文档模板-v1.0.docx                 38912 bytes  <- docs/ops/00-总览/templates/OPS-9001-通用文档模板-v1.0.md
+EXPORT OK   pdf  docs/ops/00-总览/exports/OPS-9001-通用文档模板-v1.0.pdf                   6796 bytes  <- docs/ops/00-总览/templates/OPS-9001-通用文档模板-v1.0.md
+EXPORT OK   docx docs/ops/00-总览/exports/OPS-9002-检查表模板-v1.0.docx                  38903 bytes  <- docs/ops/00-总览/templates/OPS-9002-检查表模板-v1.0.md
+EXPORT OK   pdf  docs/ops/00-总览/exports/OPS-9002-检查表模板-v1.0.pdf                    7335 bytes  <- docs/ops/00-总览/templates/OPS-9002-检查表模板-v1.0.md
+EXPORT OK   docx docs/ops/00-总览/exports/OPS-9003-演练记录模板-v1.0.docx                 39328 bytes  <- docs/ops/00-总览/templates/OPS-9003-演练记录模板-v1.0.md
+EXPORT OK   pdf  docs/ops/00-总览/exports/OPS-9003-演练记录模板-v1.0.pdf                   8031 bytes  <- docs/ops/00-总览/templates/OPS-9003-演练记录模板-v1.0.md
+SUMMARY templates=3 exports=6 exit=0

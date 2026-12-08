@@ -1,0 +1,2 @@
+VALIDATE root=docs/ops repo=. exports=True
+RESULT PASS findings=0

@@ -1,0 +1,31 @@
+BASELINE PASS findings=0
+CASE 01 PASS 删除子目录 10-试运行                       expect=S01_DIR_MISSING          findings=2
+CASE 02 PASS 新增未约定子目录 80-杂项                     expect=S01_DIR_EXTRA            findings=1
+CASE 03 PASS 删除子目录 README                       expect=S02_README_MISSING       findings=1
+CASE 04 PASS README 只写占位符                       expect=S02_README_NO_PURPOSE    findings=1
+CASE 05 PASS 文件名缺少 OPS 前缀                       expect=N01_BAD_NAME             findings=1
+CASE 06 PASS 编号区段与目录不符                          expect=N02_NUMBER_SEGMENT       findings=2
+CASE 07 PASS 同一编号出现两份                           expect=N03_DUP_DOC_NO           findings=1
+CASE 08 PASS 不同目录出现同名文件                         expect=N04_DUP_FILENAME         findings=3
+CASE 09 PASS 文档头缺负责角色                           expect=T01_HEADER_MISSING_FIELD findings=1
+CASE 10 PASS 状态写出枚举之外                           expect=T02_BAD_STATUS           findings=1
+CASE 11 PASS 适用环境写出枚举之外                         expect=T03_BAD_ENV              findings=1
+CASE 12 PASS 整张修订记录表被删除                         expect=T04_REVISION_TABLE       findings=1
+CASE 13 PASS 修订记录缺证据链接列                         expect=T05_REV_EVIDENCE_COLUMN  findings=2
+CASE 14 PASS 文档头版本与文件名不符                        expect=T06_VERSION_MISMATCH     findings=1
+CASE 15 PASS 文档头编号与文件名不符                        expect=T07_NUMBER_MISMATCH      findings=1
+CASE 16 PASS 模板缺附录章节                            expect=T08_MISSING_SECTION      findings=1
+CASE 17 PASS 检查表缺判定方式列                          expect=C01_CHECK_COLUMNS        findings=2
+CASE 18 PASS 检查表缺证据链接列                          expect=C02_CHECK_EVIDENCE_COLUMN findings=4
+CASE 19 PASS 检查结果写出枚举之外                         expect=C03_CHECK_RESULT_ENUM    findings=1
+CASE 20 PASS 演练记录缺是否达标                          expect=D01_DRILL_FIELDS         findings=1
+CASE 21 PASS 正文出现邮箱                             expect=P01_EMAIL                findings=1
+CASE 22 PASS 正文出现手机号                            expect=P02_PHONE                findings=1
+CASE 23 PASS 正文出现证件号                            expect=P03_ID_LIKE              findings=1
+CASE 24 PASS 正文出现内网地址                           expect=H01_LOCAL_ADDRESS        findings=1
+CASE 25 PASS 正文出现密钥与鉴权头                         expect=H02_SECRET_TOKEN         findings=1
+CASE 26 PASS 正文出现盘符路径                           expect=H03_WINDOWS_ABS_PATH     findings=1
+CASE 27 PASS 正文出现 40 位提交号                       expect=H04_LONG_SHA             findings=1
+CASE 28 PASS 导出产物缺失                             expect=E01_EXPORT_MISSING       findings=1
+CASE 29 PASS 导出产物文件头损坏                          expect=E02_EXPORT_BAD_MAGIC     findings=1
+SUMMARY cases=29 passed=29 failed=0 exit=0
